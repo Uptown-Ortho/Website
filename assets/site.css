@@ -199,6 +199,29 @@
   @media (max-width: 900px) { .hero { min-height: 560px; } }
 
   /* TRUST RIBBON */
+  /* PATIENT FAMILIES */
+  /* Casual phone photos read as sloppy when they are each a different shape and
+     as deliberate when they share one. Every image here is cropped to 4:5 and
+     the slot enforces it, so a snapshot and a close-up sit in the same frame.
+     Three cards divide exactly into three columns; if a fourth is ever added,
+     this needs to become two columns or the odd one strands. */
+  .families { background: var(--paper); }
+  .family-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(18px, 2.4vw, 30px); }
+  .family-card { margin: 0; display: flex; flex-direction: column; }
+  .family-card img { width: 100%; aspect-ratio: 0.8; object-fit: cover; object-position: center top;
+    border-radius: 16px; margin-bottom: 16px; }
+  /* Lora, matching the doctor pull-quotes, so these read as part of the page
+     rather than pasted in. The curly quotation marks live in the markup, not in
+     a ::before, so they are carried along when the text is copied or read
+     aloud — these are real quotations from real people, not decoration. */
+  .family-card blockquote { margin: 0 0 12px; font-family: 'Lora', Georgia, serif;
+    font-size: clamp(0.92rem, 0.86rem + 0.3vw, 1rem); line-height: 1.55; color: var(--ink); }
+  .family-card figcaption { font-size: 0.78rem; font-weight: 600; letter-spacing: 0.04em;
+    text-transform: uppercase; color: var(--coral-text); margin-top: auto; }
+  @media (max-width: 860px) {
+    .family-grid { grid-template-columns: 1fr; max-width: 420px; margin: 0 auto; gap: 34px; }
+  }
+
   .trust-ribbon { background: var(--blue-tint); border-top: 1px solid rgba(28,43,58,0.06); border-bottom: 1px solid rgba(28,43,58,0.06); padding: 40px 0; }
   .trust-ribbon .wrap { display: grid; grid-template-columns: repeat(4,1fr); gap: 20px; text-align: center; }
   .trust-item .icon { width: 44px; height: 44px; margin: 0 auto 12px; border-radius: 50%; background: var(--white); display: flex; align-items: center; justify-content: center; color: var(--navy); font-family: 'Lora',Georgia,serif; font-size: 1.1rem; box-shadow: 0 4px 14px rgba(28,43,58,0.08); }
