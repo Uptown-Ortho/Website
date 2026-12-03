@@ -203,10 +203,11 @@
   /* Casual phone photos read as sloppy when they are each a different shape and
      as deliberate when they share one. Every image here is cropped to 4:5 and
      the slot enforces it, so a snapshot and a close-up sit in the same frame.
-     Three cards divide exactly into three columns; if a fourth is ever added,
-     this needs to become two columns or the odd one strands. */
+     Two cards, two columns, down from three when the client pulled one photo.
+     Keep the column count equal to the card count: an odd card strands. */
   .families { background: var(--paper); }
-  .family-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(18px, 2.4vw, 30px); }
+  .family-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(20px, 3vw, 40px);
+    max-width: 900px; margin: 0 auto; }
   .family-card { margin: 0; display: flex; flex-direction: column; }
   .family-card img { width: 100%; aspect-ratio: 0.8; object-fit: cover; object-position: center top;
     border-radius: 16px; margin-bottom: 16px; }
@@ -214,10 +215,8 @@
      rather than pasted in. The curly quotation marks live in the markup, not in
      a ::before, so they are carried along when the text is copied or read
      aloud — these are real quotations from real people, not decoration. */
-  .family-card blockquote { margin: 0 0 12px; font-family: 'Lora', Georgia, serif;
-    font-size: clamp(0.92rem, 0.86rem + 0.3vw, 1rem); line-height: 1.55; color: var(--ink); }
-  .family-card figcaption { font-size: 0.78rem; font-weight: 600; letter-spacing: 0.04em;
-    text-transform: uppercase; color: var(--coral-text); margin-top: auto; }
+  .family-card blockquote { margin: 0; font-family: 'Lora', Georgia, serif;
+    font-size: clamp(0.95rem, 0.88rem + 0.35vw, 1.05rem); line-height: 1.55; color: var(--ink); }
   @media (max-width: 860px) {
     .family-grid { grid-template-columns: 1fr; max-width: 420px; margin: 0 auto; gap: 34px; }
   }
@@ -352,7 +351,9 @@
   /* Three cases: two columns would strand the third alone on its own row, so
      three across where there is room and one per row below that. Both divide
      the item count exactly. */
-  .ba-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 24px; margin-bottom: 40px; }
+  /* Back to two columns for two cases. The third (a Class III) was pulled on
+     2026-12-03: the client spotted a sore on the patient's lip in the photo. */
+  .ba-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 24px; margin-bottom: 40px; max-width: 860px; margin-left: auto; margin-right: auto; }
   @media (max-width: 980px) { .ba-grid { grid-template-columns: 1fr; max-width: 560px; margin-left: auto; margin-right: auto; } }
   .ba-slider { position: relative; aspect-ratio: 4/3; border-radius: 20px; overflow: hidden; cursor: ew-resize; user-select: none; box-shadow: 0 14px 34px rgba(28,43,58,0.12); }
   .ba-before, .ba-after { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--white); font-family: 'Lora', Georgia, serif; }
