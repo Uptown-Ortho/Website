@@ -116,6 +116,7 @@ SIZES = {
 FIXED_SIZES = {
     'team-april.jpg': '104px', 'team-amanda.jpg': '104px',
     'team-ashtyn.jpg': '104px', 'team-beth.jpg': '104px',
+    'team-maddison.jpg': '104px',
 }
 # Images small enough that variants would not pay for themselves.
 SKIP = {'logo.png', 'dr-collison-avatar.jpg', 'dr-lebourdais-avatar.jpg'}
