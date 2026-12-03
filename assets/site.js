@@ -252,15 +252,30 @@
     start();
   }
 
-  // FAQ tabs. The markup ships every panel visible so the page works without
-  // JavaScript and prints in full; this upgrades it into a real tablist.
+  // FAQ categories. The markup ships every panel visible, each under its own
+  // heading, so the page works without JavaScript and prints in full.
+  //
+  // Above 700px that gets upgraded into a real tablist. Below it, it is left
+  // alone: all five groups stacked, every heading visible, questions collapsed.
+  //
+  // Why not tabs on a phone. Five categories of differing label length cannot
+  // fit one row at 375px. Wrapping gave three ragged rows with the last tab
+  // stranded; scrolling the strip sideways hid three of the five off-screen.
+  // Baymard's testing is blunt about this -- on mobile widths some tabs are
+  // hidden by default -- and NN/g's finding on carousel tab bars is the one
+  // that settles it: when the categories are not predictable, people do not
+  // think to scroll. Nobody reads "Getting started, Cost and insurance" and
+  // infers there is an "Uptown Ortho" off the right edge. Stacked, there is no
+  // navigation to discover: the headings go past as you scroll, and every one
+  // of the 27 questions is one tap from open rather than two.
   if (document.getElementById('faqTabs')) {
     const tablist = document.getElementById('faqTabs');
     const tabs = [...tablist.querySelectorAll('.faq-tab')];
     const panels = tabs.map(t => document.getElementById(t.dataset.panel));
-
-    tablist.setAttribute('role', 'tablist');
-    tablist.setAttribute('aria-label', 'Question categories');
+    const card = tablist.closest('.faq-card');
+    // 701px, to sit exactly on the other side of the stylesheet's 700px
+    // breakpoint, so the two can never both apply or both fail to.
+    const wide = window.matchMedia('(min-width: 701px)');
 
     function select(i, focus) {
       tabs.forEach((t, n) => {
@@ -271,27 +286,18 @@
         panels[n].hidden = !on;
       });
       if (focus) tabs[i].focus();
-      // Below 700px the strip scrolls sideways instead of wrapping, so the
-      // selected tab can be off-screen after an arrow key or a deep link.
-      // block:'nearest' keeps this horizontal: without it the page jumps
-      // vertically to the strip every time a tab changes.
-      tabs[i].scrollIntoView({ block: 'nearest', inline: 'nearest' });
     }
 
     tabs.forEach((t, i) => {
-      const panel = panels[i];
       t.id = t.id || `faqtab-${t.dataset.panel}`;
-      t.setAttribute('role', 'tab');
-      t.setAttribute('aria-controls', panel.id);
-      panel.setAttribute('role', 'tabpanel');
-      panel.setAttribute('aria-labelledby', t.id);
       // No tabindex on the panel. A tabpanel is only made focusable when it
       // holds nothing focusable, and these are full of <summary> elements. It
       // also made the panel a valid fragment target, so landing on
       // /faq/#start focused it and painted a focus ring around the whole
       // group before the visitor had touched anything.
-      t.addEventListener('click', () => select(i));
+      t.addEventListener('click', () => { if (wide.matches) select(i); });
       t.addEventListener('keydown', e => {
+        if (!wide.matches) return;
         const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
         if (step === undefined && e.key !== 'Home' && e.key !== 'End') return;
         e.preventDefault();
@@ -302,39 +308,112 @@
       });
     });
 
-    // Deep links. The nav drops down to #money, and unlike the other dropdowns
-    // this one switches a tab in place instead of scrolling the page, so the
-    // hash has to drive the tabs rather than the browser's anchor jump.
-    // Why this has to re-scroll rather than trust the browser: the markup
-    // ships all four panels stacked and visible, for no-JS. The browser does
-    // its anchor jump against that full-height layout, then select() hides
-    // three of the four panels and the document collapses by roughly the
-    // height of the page. The scroll offset the browser chose is then past the
-    // end of the shortened document, which is why #everyday and #treatment
-    // landed with the group pinned to the bottom of the window. So: select
-    // first, then scroll, always after the collapse.
-    const card = tablist.closest('.faq-card');
-
+    // Deep links, tab mode only. The nav drops down to #money, and unlike the
+    // other dropdowns this one switches a tab in place instead of scrolling,
+    // so the hash has to drive the tabs rather than the browser's anchor jump.
+    //
+    // Why this re-scrolls rather than trusting the browser: the markup ships
+    // all five panels stacked, for no-JS. The browser does its anchor jump
+    // against that full-height layout, then select() hides four of the five
+    // and the document collapses by roughly the height of the page. The offset
+    // the browser chose is then past the end of the shortened document, which
+    // is why #everyday and #treatment used to land with the group pinned to
+    // the bottom of the window. So: select first, then scroll, after the
+    // collapse.
+    //
+    // Stacked mode needs none of this. Nothing is hidden, so the browser's own
+    // jump to the panel id is already right, and scroll-margin-top on
+    // .faq-panel keeps it clear of the sticky nav.
+    //
     // behavior is explicit because the page sets scroll-behavior: smooth, and
-    // an animated scroll on first paint is both wrong to look at and unreliable
-    // -- it races the browser's own anchor jump and its scroll restoration, and
-    // a smooth scroll issued while the tab is still hidden is dropped outright.
-    // Arriving from another page should be instant. Picking a tab from the nav
-    // while already here is a deliberate move, so that one animates.
+    // an animated scroll on first paint is both wrong to look at and
+    // unreliable -- it races the browser's own anchor jump and its scroll
+    // restoration, and a smooth scroll issued while the tab is still hidden is
+    // dropped outright. Arriving from another page should be instant. Picking
+    // a tab from the nav while already here is deliberate, so that animates.
     function fromHash(focus, behavior) {
       const id = location.hash.slice(1);
       const i = tabs.findIndex(t => t.dataset.panel === id);
       if (i === -1) return false;
-      select(i, focus);
-      // The card, whose first child is the tab strip, so the control the
-      // visitor just used is what lands on screen. scroll-margin-top on
-      // .faq-card is what keeps it clear of the sticky nav.
-      card.scrollIntoView({ block: 'start', behavior: behavior });
+      if (wide.matches) {
+        select(i, focus);
+        card.scrollIntoView({ block: 'start', behavior: behavior });
+      } else {
+        // Stacked mode still has to re-scroll, for a different reason than the
+        // collapse above: the browser makes its anchor jump at parse time and
+        // the late-loading photographs and webfonts then push the panel down
+        // under it. Measured: #start landed at 90px as intended, but #money at
+        // 245 and #practice at 788. Scrolling again once the page has settled
+        // puts every one of them on the scroll-margin.
+        panels[i].scrollIntoView({ block: 'start', behavior: behavior });
+      }
       return true;
     }
 
-    if (!fromHash(false, 'instant')) select(0);
+    // scroll is false when this runs because the window was resized across the
+    // breakpoint: re-selecting a tab is correct, yanking the page to the top
+    // of the card while someone is reading is not.
+    function enableTabs(scroll) {
+      tablist.setAttribute('role', 'tablist');
+      tablist.setAttribute('aria-label', 'Question categories');
+      tabs.forEach((t, i) => {
+        t.setAttribute('role', 'tab');
+        t.setAttribute('aria-controls', panels[i].id);
+        panels[i].setAttribute('role', 'tabpanel');
+        panels[i].setAttribute('aria-labelledby', t.id);
+      });
+      if (scroll && fromHash(false, 'instant')) return;
+      const i = tabs.findIndex(t => t.dataset.panel === location.hash.slice(1));
+      select(i === -1 ? 0 : i);
+    }
+
+    // Every attribute enableTabs sets has to come back off, or a screen reader
+    // on a resized window is told it is in a tablist that is no longer on the
+    // page, and `hidden` left behind on four panels would hide most of the FAQ.
+    function stackGroups() {
+      tablist.removeAttribute('role');
+      tablist.removeAttribute('aria-label');
+      tabs.forEach((t, i) => {
+        t.removeAttribute('role');
+        t.removeAttribute('aria-controls');
+        t.removeAttribute('aria-selected');
+        t.removeAttribute('tabindex');
+        panels[i].removeAttribute('role');
+        panels[i].removeAttribute('aria-labelledby');
+        panels[i].hidden = false;
+      });
+    }
+
+    const apply = scroll => {
+      if (wide.matches) { enableTabs(scroll); return; }
+      stackGroups();
+      if (scroll) fromHash(false, 'instant');
+    };
+    apply(true);
+    wide.addEventListener('change', () => apply(false));
     window.addEventListener('hashchange', () => fromHash(false, 'smooth'));
+
+    // One more correction once everything has actually loaded. The scroll
+    // above runs while webfonts and the photographs further up the page are
+    // still arriving; when they land they push the target down. Measured on
+    // /faq/#practice, the last group: it settled 123px below its mark, while
+    // the four above it were fine, because it had the most content above it
+    // left to reflow.
+    // Cancelled the moment the visitor scrolls, so this can never yank the
+    // page out from under someone who started reading in the meantime.
+    if (location.hash) {
+      let theirs = false;
+      const theirScroll = () => { theirs = true; };
+      addEventListener('wheel', theirScroll, { passive: true, once: true });
+      addEventListener('touchmove', theirScroll, { passive: true, once: true });
+      addEventListener('keydown', theirScroll, { once: true });
+      addEventListener('load', () => {
+        if (!theirs) fromHash(false, 'instant');
+        removeEventListener('wheel', theirScroll);
+        removeEventListener('touchmove', theirScroll);
+        removeEventListener('keydown', theirScroll);
+      });
+    }
   }
 
   // smile quiz

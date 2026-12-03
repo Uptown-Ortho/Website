@@ -729,7 +729,10 @@
 
   /* Segmented control across the top of the card. Hidden until JS wires it up. */
   .faq-tabs { display: none; gap: 6px; padding: 14px 0 4px; flex-wrap: wrap; }
-  .js .faq-tabs { display: flex; }
+  /* Tabs only above 700px. Below that the strip stays hidden and site.js leaves
+     the groups stacked instead -- the two have to agree, which is why the JS
+     tests 701px against this exact number. */
+  @media (min-width: 701px) { .js .faq-tabs { display: flex; } }
   .faq-tab { font: inherit; font-size: 0.88rem; font-weight: 600; color: var(--ink-soft);
     background: none; border: 0; border-radius: 100px; padding: 10px 16px; cursor: pointer;
     transition: background 0.18s, color 0.18s; }
@@ -741,7 +744,12 @@
   /* With tabs live the tab label already names the panel, so the heading inside
      it is the same words twice. Without JS it is the only thing grouping them. */
   .faq-group-head { display: flex; align-items: center; gap: 13px; padding: 18px 0 6px; }
-  .js .faq-group-head { display: none; }
+  /* The heading is redundant beside a tab of the same name, so it is hidden
+     only where the tabs actually exist. Below 700px there are no tabs and the
+     groups stack, which makes these headings the whole navigation. Without the
+     media query they were hidden at every width the moment JS ran, and a
+     phone got five unlabelled blocks of questions. */
+  @media (min-width: 701px) { .js .faq-group-head { display: none; } }
   .faq-group-head .t-icon { width: 42px; height: 42px; border-radius: 13px;
     background: var(--blue-tint); color: var(--navy); display: flex;
     align-items: center; justify-content: center; font-size: 1.2rem; flex: none; }
@@ -780,20 +788,6 @@
     .faq-head { padding: 48px 0 32px; }
     .faq-body { padding: 32px 0 56px; }
     .faq-card { padding: 6px 20px 10px; border-radius: 18px; }
-    /* Five tabs of varying width wrapped into three ragged rows on a phone,
-       145px tall, with the last one stranded alone — the same orphan the
-       trust ribbon had. Wrapping cannot be made tidy here because the labels
-       are different lengths and the client writes them, so instead the strip
-       stops wrapping and scrolls sideways. That holds at any number of tabs.
-       The negative margin lets it bleed to the card's edge, so the cut-off
-       tab at the right is visible and reads as "there is more this way". */
-    .faq-tabs { flex-wrap: nowrap; overflow-x: auto; scroll-snap-type: x proximity;
-      margin: 0 -20px; padding: 14px 20px 6px; scrollbar-width: none;
-      /* Without this, scrollIntoView stops as soon as the tab's edge clears the
-         strip and the tab ends up flush under the 20px padding. */
-      scroll-padding-inline: 20px; }
-    .faq-tabs::-webkit-scrollbar { display: none; }
-    .faq-tab { flex: 0 0 auto; scroll-snap-align: start; font-size: 0.82rem; padding: 9px 13px; }
     .faq-urgent { flex-direction: column; align-items: flex-start; gap: 18px;
       padding: 24px 22px; border-radius: 18px; }
     .btn-urgent { width: 100%; text-align: center; }
