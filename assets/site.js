@@ -271,6 +271,11 @@
         panels[n].hidden = !on;
       });
       if (focus) tabs[i].focus();
+      // Below 700px the strip scrolls sideways instead of wrapping, so the
+      // selected tab can be off-screen after an arrow key or a deep link.
+      // block:'nearest' keeps this horizontal: without it the page jumps
+      // vertically to the strip every time a tab changes.
+      tabs[i].scrollIntoView({ block: 'nearest', inline: 'nearest' });
     }
 
     tabs.forEach((t, i) => {
